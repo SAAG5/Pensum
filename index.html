@@ -2,6 +2,9 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi pensum </title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f5d4a">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Seguimiento del pensum de Ingeniería en Sistemas y Computación de la UPED. Se tocan las materias para marcarlas como aprobadas y ver el avance por ciclo, materias y unidades valorativas. Parecido a una lista de verificación de plan de estudios.">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d21;--mut:#6b7280;--bd:#e2e5ea;--ok:#16a34a;--okbg:#dcfce7;--ac:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -119,4 +122,6 @@ var armed=false,r=document.getElementById("rst");
 r.onclick=function(){if(!armed){armed=true;r.textContent="Toca otra vez para confirmar";setTimeout(function(){armed=false;r.textContent="Reiniciar todo"},3000);return}
  S={};save();armed=false;r.textContent="Reiniciar todo";render()};
 render();
-</script></body></html>
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body></html>
