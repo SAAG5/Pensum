@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi pensum · Ing. en Sistemas y Computación</title>
+<meta name="claude:search" content="Seguimiento del pensum de Ingeniería en Sistemas y Computación de la UPED. Se tocan las materias para marcarlas como aprobadas y ver el avance por ciclo, materias y unidades valorativas. Parecido a una lista de verificación de plan de estudios.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d21;--mut:#6b7280;--bd:#e2e5ea;--ok:#16a34a;--okbg:#dcfce7;--ac:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--card:#1b1e24;--tx:#eceef1;--mut:#9aa1ad;--bd:#2c3038;--ok:#4ade80;--okbg:#143324;--ac:#60a5fa}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.sum{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.row b{color:var(--tx)}
+h2{font-size:14px;margin:20px 0 8px;display:flex;justify-content:space-between;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.m{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;margin-bottom:7px;font:inherit;cursor:pointer}
+.ck{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--bd);display:grid;place-items:center;font-size:15px;color:#fff}
+.m.on{background:var(--okbg);border-color:var(--ok)}.m.on .ck{background:var(--ok);border-color:var(--ok)}
+.m.lock{opacity:.55}
+.t{flex:1;min-width:0}.t small{display:block;color:var(--mut);font-size:12px}
+.uv{font-size:12px;color:var(--mut)}
+main{max-width:none}.grid{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px;align-items:flex-start}.col{flex:0 0 150px}h2{margin:14px 0 8px;justify-content:center;gap:8px;font-size:13px}.m{display:flex;flex-direction:column;justify-content:space-between;min-height:108px;padding:6px 8px;text-align:center;align-items:stretch;gap:4px;border-radius:8px}.m .t{display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex:1}.top,.bot{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}.m.on{background:#15803d;color:#fff;border-color:#15803d}.m.on .top,.m.on .bot{color:#fff}.m.lock{opacity:.6}.rst{margin:24px 0;background:none;border:1px solid var(--bd);color:var(--mut);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
+</style></head><body><main>
+<h1>Mi pensum</h1><div class="sub">Ingeniería en Sistemas y Computación · UPED · toca una materia y se pone verde · arriba-izq: n.º, abajo-izq: prerrequisito (B = bachillerato), abajo-der: UV</div>
+<div class="row" style="margin-bottom:10px;align-items:center;gap:10px"><span id="au" style="font-size:13px"></span><button class="rst" id="lg" style="margin:0;flex:none">Iniciar sesión con Google</button></div>
+<div class="sum"><div class="row"><span><b id="pm">0</b> de 43 materias</span><span><b id="pu">0</b> de <span id="tu"></span> UV</span></div><div class="bar"><i id="pb"></i></div><div class="row"><span id="pp">0%</span><span id="av"></span></div></div>
+<div id="list"></div>
+<button class="rst" id="rst">Reiniciar todo</button>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,doc,onSnapshot,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// 1) PEGA AQUI TU CONFIGURACION DE FIREBASE (la guia te dice donde sacarla)
+var firebaseConfig={
+ apiKey:"AIzaSyBzJOQaTFhACFYosTCJ3rtX27mTCVyPr1A",
+ authDomain:"pensum-01.firebaseapp.com",
+ projectId:"pensum-01",
+ appId:"1:322197329851:web:fd19c3447fe89b1dabd69e"
+};
+var app=initializeApp(firebaseConfig),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache()});
+var D=[
+[1,"Filosofía y Ética Profesional","B",4,1],[2,"Matemática I","B",4,1],[3,"Lógica Computacional","B",4,1],[4,"Inglés Técnico I","B",3,1],
+[5,"Gestión de Redes I","B",4,2],[6,"Matemática II","2",4,2],[7,"Programación I","3",4,2],[8,"Física I","B",4,2],[9,"Química General","B",4,2],
+[10,"Gestión de Redes II","5",4,3],[11,"Matemática III","6",4,3],[12,"Programación II","7",4,3],[13,"Física II","8",4,3],[14,"Ingeniería de Software","7",4,3],
+[15,"Diseño de Bases de Datos","10",4,4],[16,"Matemática IV","11",4,4],[17,"Programación III","12",4,4],[18,"Física III","13",4,4],[19,"Estadística I","B",4,4],
+[20,"Programación para Móviles","17",4,5],[21,"Arquitectura de Aplicaciones en la Nube","15,17",4,5],[22,"Administración de Servidores y de Bases de Datos","15",4,5],[23,"Realidad Nacional","B",4,5],[24,"Métodos y Técnicas de Investigación","19",4,5],
+[25,"Sistemas Operativos","B",4,6],[26,"Tecnologías Inmersivas","20",4,6],[27,"Gestión de Proyectos Informáticos","22",4,6],[28,"Introducción a Machine Learning","19",4,6],[29,"Técnicas de Redacción","B",4,6],
+[30,"Análisis y Diseño de Sistemas","20",4,7],[31,"Analítica Web","28",4,7],[32,"Analítica Avanzada","28",4,7],[33,"Gestión del Talento Humano","B",4,7],
+[34,"Administración de las Tecnologías de la Información","27,30",4,8],[35,"Integración de Sistemas","27,30",4,8],[36,"Seguridad en Redes de Datos","27,30",4,8],[37,"Inglés Técnico II","4",3,8],
+[38,"Auditoría de Aplicaciones Informáticas","34",4,9],[39,"Sistemas de Información Gerencial","32,35",4,9],[40,"Integración Continua","21",4,9],
+[41,"Desarrollo de Emprendedores","39",4,10],[42,"Aplicaciones de Machine Learning","32",4,10],[43,"Finanzas para Proyectos","39",4,10]
+].map(function(a){return{n:a[0],name:a[1],pre:a[2]==="B"?[]:a[2].split(",").map(Number),uv:a[3],c:a[4]}});
+var R=["","I","II","III","IV","V","VI","VII","VIII","IX","X"],K="pensum-uped-v1",S={};
+var user=null,ref=null;
+function msg(t){document.getElementById("au").textContent=t}
+function save(){if(ref)setDoc(ref,{done:S}).catch(function(e){msg("No se pudo guardar: "+e.message)})}
+function rerender(){var g=document.querySelector(".grid"),x=g?g.scrollLeft:0,y=window.scrollY;render();g=document.querySelector(".grid");if(g)g.scrollLeft=x;window.scrollTo(0,y)}
+var btn=document.getElementById("lg");
+btn.onclick=function(){
+ if(user){signOut(auth);return}
+ var p=new GoogleAuthProvider();
+ signInWithPopup(auth,p).catch(function(){signInWithRedirect(auth,p)});
+};
+var unsub=null;
+onAuthStateChanged(auth,function(u){
+ user=u;if(unsub){unsub();unsub=null}
+ if(!u){ref=null;S={};btn.textContent="Iniciar sesi\u00f3n con Google";msg("Inicia sesi\u00f3n para ver y guardar tu avance");rerender();return}
+ btn.textContent="Cerrar sesi\u00f3n";msg("Sesi\u00f3n: "+(u.email||"")+" \u00b7 sincronizado");
+ ref=doc(db,"users",u.uid);
+ unsub=onSnapshot(ref,function(d){S=(d.exists()&&d.data().done)||{};rerender()},function(e){msg("Error: "+e.message)});
+});
+function ok(m){return m.pre.every(function(p){return S[p]})}
+function render(){
+ var h="",pm=0,pu=0,tu=0,av=0;
+ for(var c=1;c<=10;c++){
+  var ms=D.filter(function(m){return m.c===c}),d=ms.filter(function(m){return S[m.n]}).length;
+  h+='<div class="col"><h2><span>Ciclo '+R[c]+'</span><span>'+d+'/'+ms.length+'</span></h2>';
+  ms.forEach(function(m){
+   tu+=m.uv;var on=!!S[m.n],free=ok(m);
+   if(on){pm++;pu+=m.uv}else if(free)av++;
+   h+='<button class="m'+(on?' on':'')+(!on&&!free?' lock':'')+'" data-n="'+m.n+'"><span class="top"><span>'+m.n+'</span><span>'+(on?'✓':'')+'</span></span><span class="t">'+m.name+'</span><span class="bot"><span>'+(m.pre.length?m.pre.join(", "):'B')+'</span><span>'+m.uv+'</span></span></button>';
+  });h+='</div>';
+ }
+ document.getElementById("list").innerHTML='<div class="grid">'+h+'</div>';
+ document.getElementById("pm").textContent=pm;document.getElementById("pu").textContent=pu;
+ document.getElementById("tu").textContent=tu;
+ var p=Math.round(pu/tu*100);document.getElementById("pb").style.width=p+"%";document.getElementById("pp").textContent=p+"%";
+ document.getElementById("av").textContent=av+" disponibles ahora";
+}
+document.getElementById("list").addEventListener("click",function(e){
+ var b=e.target.closest(".m");if(!b)return;var n=b.dataset.n;
+ if(!user){msg("Inicia sesi\u00f3n para guardar tu avance");return}if(S[n])delete S[n];else S[n]=1;save();var y=window.scrollY,x=document.querySelector(".grid").scrollLeft;render();window.scrollTo(0,y);document.querySelector(".grid").scrollLeft=x;
+});
+var armed=false,r=document.getElementById("rst");
+r.onclick=function(){if(!armed){armed=true;r.textContent="Toca otra vez para confirmar";setTimeout(function(){armed=false;r.textContent="Reiniciar todo"},3000);return}
+ S={};save();armed=false;r.textContent="Reiniciar todo";render()};
+render();
+</script></body></html>
